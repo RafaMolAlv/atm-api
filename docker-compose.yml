@@ -1,7 +1,33 @@
 services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: atm
+      POSTGRES_USER: atm
+      POSTGRES_PASSWORD: atm
+    ports:
+      - "5432:5432"
+    volumes:
+      - atm-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atm -d atm"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   atm-api:
     build: .
     image: atm-api:latest
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/atm
+      DB_USER: atm
+      DB_PASSWORD: atm
     ports:
       - "8080:8080"
     restart: unless-stopped
+
+volumes:
+  atm-data:

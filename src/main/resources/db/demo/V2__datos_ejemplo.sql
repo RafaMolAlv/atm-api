@@ -1,4 +1,4 @@
--- Datos de ejemplo. PIN de todas las tarjetas activas: 1234. Tarjeta pendiente de activar: 0000.
+-- Datos de ejemplo (solo entornos de desarrollo y pruebas). PIN de todas las tarjetas activas: 1234. Tarjeta pendiente de activar: 0000.
 INSERT INTO customer (id, name) VALUES (1, 'Ana García');
 INSERT INTO customer (id, name) VALUES (2, 'Luis Pérez');
 
@@ -22,3 +22,8 @@ INSERT INTO atm (id, bank_code, withdrawal_fee) VALUES (2, '9100', 2.00);
 
 INSERT INTO movement (account_id, type, amount, description, created_at)
 VALUES (1, 'DEPOSIT', 1000.00, 'Ingreso inicial', TIMESTAMP '2026-10-25 11:00:00');
+
+-- Los ids se han insertado a mano: avanzamos las secuencias para que los nuevos registros no choquen
+SELECT setval(pg_get_serial_sequence('customer', 'id'), (SELECT MAX(id) FROM customer));
+SELECT setval(pg_get_serial_sequence('account', 'id'), (SELECT MAX(id) FROM account));
+SELECT setval(pg_get_serial_sequence('card', 'id'), (SELECT MAX(id) FROM card));
